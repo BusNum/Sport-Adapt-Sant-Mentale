@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- MODE HORS LIGNE — SPORT ADAPTÉ — aucune ressource externe -->
+<title>Santé Mentale – Hérault Sport</title>
+<style>
+
+:root {
+  --bg: #faf8ff;
+  --white: #ffffff;
+  --primary: #7d1c4a;
+  --primary-light: #f7eaf1;
+  --primary-mid: #b0306e;
+  --success: #1a9e5c;
+  --success-light: #d6f5e6;
+  --danger: #d93b3b;
+  --danger-light: #fde8e8;
+  --warning: #e07c00;
+  --warning-light: #fff3e0;
+  --text: #1a1020;
+  --muted: #6b6080;
+  --border: #e8d8e8;
+  --shadow: 0 4px 24px rgba(125,28,74,0.10);
+  --radius: 22px;
+  --radius-sm: 14px;
+  /* FALC : tailles agrandies */
+  --font-size-base: 1.15rem;
+  --font-size-question: 1.5rem;
+  --font-size-option: 1.1rem;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: -apple-system,'Helvetica Neue',Arial,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+  font-size: var(--font-size-base);
+}
+body::before {
+  content:''; position:fixed; top:-120px; right:-80px;
+  width:400px; height:400px; border-radius:50%;
+  background:radial-gradient(circle,rgba(125,28,74,.09),transparent 70%);
+  pointer-events:none;
+}
+
+/* ── SCREENS ── */
+.screen { display:none; min-height:100vh; min-height:-webkit-fill-available; position:relative; z-index:1; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ── INTRO ── */
+#screen-intro {
+  align-items:center; justify-content:center;
+  padding:2rem 1.5rem; text-align:center;
+  background: linear-gradient(160deg,#fdf0f6 0%,var(--bg) 45%);
+}
+.intro-emoji { font-size:4.5rem; margin-bottom:.8rem; animation:bounce 2s ease-in-out infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.intro-title {
+  font-size:2.4rem; font-weight:900; color:var(--primary);
+  line-height:1.1; margin-bottom:.4rem;
+}
+.intro-sub {
+  font-size:.85rem; font-weight:800; color:var(--primary-mid);
+  letter-spacing:.1em; text-transform:uppercase; margin-bottom:2rem;
+}
+.intro-card {
+  background:var(--white); border-radius:var(--radius);
+  padding:1.6rem 1.8rem; box-shadow:var(--shadow);
+  max-width:480px; width:100%; margin-bottom:2rem;
+  text-align:left; border-top:4px solid var(--primary);
+}
+.intro-card h3 {
+  font-size:1.15rem; font-weight:900; color:var(--primary);
+  margin-bottom:1rem;
+}
+.intro-steps { list-style:none; }
+.intro-steps li {
+  display:flex; align-items:flex-start; gap:.8rem;
+  padding:.65rem 0; font-size:1.05rem; font-weight:700;
+  border-bottom:1px solid var(--border); line-height:1.4;
+}
+.intro-steps li:last-child { border-bottom:none; }
+.step-num {
+  flex-shrink:0; width:32px; height:32px; border-radius:50%;
+  background:var(--primary-light); color:var(--primary);
+  font-size:1rem; font-weight:900;
+  display:flex; align-items:center; justify-content:center;
+}
+/* Badge sport adapté */
+.badge-sa {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:var(--primary); color:white;
+  font-size:.75rem; font-weight:800; letter-spacing:.08em;
+  padding:.3rem .9rem; border-radius:100px; margin-bottom:1.2rem;
+}
+
+/* ── HEADER ── */
+.game-header {
+  background:var(--white);
+  box-shadow:0 2px 16px rgba(125,28,74,.12);
+  position:sticky; top:0; z-index:100;
+}
+.header-inner {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.6rem 1.2rem .5rem;
+  border-bottom:3px solid var(--primary);
+  gap:.8rem;
+}
+.header-logo-wrap { display:flex; align-items:center; gap:.6rem; flex-shrink:0; }
+.header-topic-badge {
+  font-size:.72rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--primary); background:var(--primary-light);
+  padding:.25rem .7rem; border-radius:100px; border:1px solid var(--border);
+  white-space:nowrap;
+}
+.header-right { display:flex; align-items:center; gap:.6rem; }
+.header-count { font-size:.85rem; font-weight:900; color:var(--primary); }
+.header-reset-btn {
+  font-size:.8rem; font-weight:800; color:var(--primary);
+  border:1.5px solid var(--border); background:var(--primary-light);
+  border-radius:100px; padding:.32rem .85rem; cursor:pointer;
+  transition:all .2s; touch-action:manipulation;
+}
+.progress-bar-strip { height:5px; background:var(--primary-light); }
+.progress-bar-fill-hs {
+  height:100%; background:linear-gradient(90deg,var(--primary),var(--primary-mid));
+  transition:width .6s ease; border-radius:0 3px 3px 0;
+}
+.progress-dots { display:flex; gap:.4rem; justify-content:center; padding:.5rem 1.2rem .3rem; }
+.dot { width:36px; height:8px; border-radius:100px; background:var(--border); transition:all .4s; }
+.dot.done   { background:var(--success); }
+.dot.active { background:var(--primary); width:52px; }
+
+/* ── GAME BODY ── */
+.game-body { flex:1; padding:1.5rem; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+/* ── STEP CARD — FALC agrandi ── */
+.step-card {
+  background:var(--white); border-radius:var(--radius);
+  padding:2rem; margin-bottom:1.2rem;
+  box-shadow:var(--shadow); animation:slideIn .3s ease both;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.step-tag {
+  display:inline-block; font-size:.72rem; font-weight:900;
+  letter-spacing:.15em; text-transform:uppercase;
+  color:var(--primary); background:var(--primary-light);
+  padding:.3rem .9rem; border-radius:100px;
+  border:1px solid var(--border); margin-bottom:1rem;
+}
+/* Emoji thème, grande taille */
+.step-emoji { font-size:3rem; display:block; margin-bottom:.6rem; text-align:center; }
+.step-question {
+  font-size:var(--font-size-question); font-weight:900;
+  color:var(--text); line-height:1.35; margin-bottom:1.6rem;
+  text-align:center;
+}
+
+/* ── MCQ FALC — gros boutons avec emoji ── */
+.mcq-options { display:flex; flex-direction:column; gap:.9rem; }
+.mcq-btn {
+  width:100%; text-align:left;
+  padding:1.1rem 1.4rem;
+  border-radius:var(--radius-sm);
+  border:2.5px solid var(--border);
+  background:var(--white);
+  font-size:var(--font-size-option); font-weight:700;
+  color:var(--text); cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; gap:1rem;
+  touch-action:manipulation; line-height:1.35;
+}
+.mcq-btn:active { transform:scale(.97); }
+.mcq-emoji {
+  flex-shrink:0; font-size:2rem;
+  width:48px; height:48px;
+  border-radius:12px; background:var(--primary-light);
+  display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.mcq-btn.correct { background:var(--success-light); border-color:var(--success); color:#0d6e3f; }
+.mcq-btn.correct .mcq-emoji { background:var(--success); }
+.mcq-btn.wrong   { background:var(--danger-light); border-color:var(--danger); color:var(--danger); animation:shake .4s ease; }
+.mcq-btn.wrong   .mcq-emoji { background:var(--danger); }
+.mcq-btn.disabled { opacity:.38; cursor:default; pointer-events:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+
+/* ── MULTI-SELECT FALC ── */
+.multi-instruction {
+  font-size:1rem; font-weight:700; color:var(--primary);
+  background:var(--primary-light); border-radius:12px;
+  padding:.8rem 1.1rem; margin-bottom:1.2rem; line-height:1.4;
+}
+.multi-options { display:flex; flex-direction:column; gap:.8rem; }
+.multi-btn {
+  width:100%; text-align:left; padding:1.1rem 1.4rem;
+  border-radius:var(--radius-sm); border:2.5px solid var(--border);
+  background:var(--white); font-size:var(--font-size-option);
+  font-weight:700; color:var(--text);
+  cursor:pointer; transition:all .2s;
+  display:flex; align-items:center; gap:1rem;
+  touch-action:manipulation; line-height:1.35;
+}
+.multi-btn:active { transform:scale(.97); }
+.multi-emoji { flex-shrink:0; font-size:2rem; }
+.multi-check {
+  flex-shrink:0; width:30px; height:30px; border-radius:8px;
+  border:2.5px solid var(--border); background:var(--white);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.9rem; transition:all .2s; margin-left:auto;
+}
+.multi-btn.selected { border-color:var(--primary); background:var(--primary-light); }
+.multi-btn.selected .multi-check { background:var(--primary); border-color:var(--primary); color:white; }
+.multi-btn.correct-sel { border-color:var(--success); background:var(--success-light); color:#0d6e3f; }
+.multi-btn.correct-sel .multi-check { background:var(--success); border-color:var(--success); color:white; }
+.multi-btn.wrong-sel { border-color:var(--danger); background:var(--danger-light); color:var(--danger); animation:shake .4s ease; }
+.multi-btn.missed { border-color:var(--warning); background:var(--warning-light); }
+
+/* ── DRAG & DROP FALC — simplifié (3 paires max, gros chips) ── */
+.dnd-instruction {
+  font-size:1rem; font-weight:700; color:var(--primary);
+  background:var(--primary-light); border-radius:12px;
+  padding:.8rem 1.1rem; margin-bottom:1.2rem; line-height:1.4;
+}
+.dnd-table { width:100%; border-collapse:separate; border-spacing:0 .7rem; margin-bottom:1rem; }
+.dnd-sit-cell {
+  font-size:1rem; font-weight:800; color:var(--text);
+  padding:.9rem 1rem; background:#faf5f8;
+  border-radius:12px 0 0 12px; border:2px solid var(--border);
+  border-right:none; width:50%; line-height:1.4;
+}
+.dnd-drop-cell { width:50%; padding-left:.4rem; }
+.drop-zone {
+  min-height:58px; border:2.5px dashed var(--border);
+  border-radius:0 12px 12px 0; background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.95rem; font-weight:700; color:var(--muted);
+  transition:all .2s; padding:.4rem .8rem;
+  cursor:pointer; text-align:center; line-height:1.3;
+}
+.drop-zone.drag-over { border-color:var(--primary); background:var(--primary-light); }
+.drop-zone.filled { background:white; border-style:solid; border-color:var(--primary-mid); color:var(--text); justify-content:space-between; }
+.drop-zone.correct { border-color:var(--success); background:var(--success-light); color:#0d6e3f; border-style:solid; }
+.drop-zone.wrong   { border-color:var(--danger); background:var(--danger-light); color:var(--danger); border-style:solid; animation:shake .4s ease; }
+.drop-clear { font-size:.85rem; background:none; border:none; color:var(--muted); cursor:pointer; padding:.2rem .4rem; flex-shrink:0; }
+.dnd-chips { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1.2rem; }
+.dnd-chip {
+  font-size:1rem; font-weight:800; padding:.65rem 1.2rem;
+  border-radius:100px; background:var(--white);
+  border:2.5px solid var(--primary-mid); color:var(--primary-mid);
+  cursor:grab; transition:all .2s; user-select:none;
+  -webkit-user-select:none; line-height:1.3;
+  display:flex; align-items:center; gap:.5rem;
+}
+.dnd-chip:active { transform:scale(.93); }
+.dnd-chip.dragging { opacity:.3; }
+.dnd-chip.used { background:var(--border); border-color:var(--border); color:var(--muted); pointer-events:none; }
+.dnd-chip.selected { box-shadow:0 0 0 3px var(--primary-mid); background:var(--primary-light); }
+
+/* ── REORDER FALC ── */
+.affirmation-banner {
+  background:linear-gradient(135deg,var(--primary),var(--primary-mid));
+  border-radius:var(--radius); padding:1.6rem;
+  text-align:center; color:white; margin-bottom:1.2rem;
+  box-shadow:0 8px 28px rgba(125,28,74,.28);
+}
+.aff-emoji { font-size:2.5rem; margin-bottom:.5rem; display:block; }
+.aff-phrase { font-size:1.5rem; font-weight:900; line-height:1.35; margin-bottom:.3rem; }
+.aff-sub { font-size:.9rem; opacity:.85; }
+.reorder-instruction {
+  font-size:.95rem; font-weight:700; color:var(--primary);
+  background:var(--primary-light); border-radius:12px;
+  padding:.8rem 1.1rem; margin-bottom:1rem; line-height:1.4;
+}
+.sentence-slots {
+  display:flex; flex-wrap:wrap; gap:.5rem; align-items:center;
+  min-height:64px; background:var(--bg); border:2.5px dashed var(--border);
+  border-radius:var(--radius-sm); padding:.8rem 1rem; margin-bottom:1.2rem;
+  transition:border-color .2s;
+}
+.sentence-slots.correct-all { border-color:var(--success); background:var(--success-light); }
+.sentence-slots.wrong-all   { border-color:var(--danger); background:var(--danger-light); animation:shake .4s ease; }
+.sentence-slots-placeholder { font-size:1rem; color:var(--muted); font-weight:700; }
+.placed-word {
+  font-size:1.1rem; font-weight:900; padding:.5rem 1.1rem;
+  border-radius:100px; background:var(--primary); color:white;
+  cursor:pointer; transition:all .2s; user-select:none; animation:popIn .2s ease;
+}
+.placed-word:active { transform:scale(.9); }
+@keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+.word-bank { display:flex; flex-wrap:wrap; gap:.65rem; margin-bottom:1.4rem; }
+.bank-word {
+  font-size:1.1rem; font-weight:800; padding:.6rem 1.2rem;
+  border-radius:100px; background:var(--white);
+  border:2.5px solid var(--primary); color:var(--primary);
+  cursor:pointer; transition:all .2s; user-select:none; touch-action:manipulation;
+}
+.bank-word:active { transform:scale(.93); }
+.bank-word.used { background:var(--border); border-color:var(--border); color:var(--muted); pointer-events:none; }
+
+/* ── GAP FILL FALC ── */
+.gap-text { font-size:1.15rem; font-weight:700; line-height:2.8; color:var(--text); margin-bottom:1.4rem; }
+.gap-blank {
+  display:inline-block; min-width:110px; border-bottom:3px solid var(--primary);
+  padding:.1rem .6rem; margin:0 .2rem; background:var(--primary-light);
+  border-radius:6px 6px 0 0; text-align:center; font-weight:900; color:var(--primary);
+  cursor:pointer; transition:all .2s; vertical-align:middle; font-size:1.1rem;
+}
+.gap-blank.drag-over { background:#ddc8e8; border-color:#5a1035; transform:scale(1.06); }
+.gap-blank.filled  { color:var(--text); background:#f0d8ea; }
+.gap-blank.correct { background:var(--success-light); border-color:var(--success); color:#0d6e3f; }
+.gap-blank.wrong   { background:var(--danger-light); border-color:var(--danger); color:var(--danger); animation:shake .4s ease; }
+.word-pool { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1.4rem; }
+.word-chip {
+  font-size:1.05rem; font-weight:800; padding:.6rem 1.2rem;
+  border-radius:100px; background:var(--white); border:2.5px solid var(--primary);
+  color:var(--primary); cursor:grab; transition:all .2s; user-select:none; -webkit-user-select:none;
+}
+.word-chip:active { transform:scale(.93); }
+.word-chip.dragging { opacity:.3; }
+.word-chip.used { background:var(--border); border-color:var(--border); color:var(--muted); pointer-events:none; }
+
+/* ── FEEDBACK — ultra-positif ── */
+.attempts-badge {
+  display:inline-flex; align-items:center; gap:.3rem;
+  font-size:.85rem; font-weight:800; color:var(--muted);
+  background:var(--bg); padding:.3rem .8rem;
+  border-radius:100px; margin-top:.8rem; margin-bottom:.3rem;
+}
+.hint-chain { margin-top:.5rem; }
+.feedback {
+  border-radius:var(--radius-sm); padding:1.1rem 1.4rem;
+  margin-top:.8rem; font-size:1.05rem; font-weight:700;
+  line-height:1.6; display:none; animation:popIn .3s ease;
+}
+.feedback.success {
+  background:var(--success-light); color:#0d6e3f;
+  display:block; border-left:5px solid var(--success);
+}
+.feedback.error {
+  background:var(--danger-light); color:var(--danger);
+  display:block; border-left:5px solid var(--danger);
+}
+.feedback.hint {
+  background:var(--warning-light); color:#7a4200;
+  display:block; border-left:5px solid var(--warning);
+}
+
+/* ── BALISE REVEAL ── */
+.balise-reveal {
+  background:linear-gradient(135deg,var(--primary),var(--primary-mid));
+  border-radius:var(--radius); padding:2.8rem 2rem;
+  text-align:center; color:white; margin-top:1.2rem;
+  display:none; animation:revealPop .55s cubic-bezier(.175,.885,.32,1.275) both;
+}
+@keyframes revealPop { from{opacity:0;transform:scale(.7) rotate(-3deg)} to{opacity:1;transform:scale(1) rotate(0)} }
+.balise-reveal.visible { display:block; }
+.confetti-row { font-size:2.2rem; margin-bottom:1rem; letter-spacing:.3rem; }
+.reveal-label { font-size:.8rem; font-weight:900; letter-spacing:.2em; text-transform:uppercase; opacity:.75; margin-bottom:.5rem; }
+.reveal-num { font-size:6rem; font-weight:900; line-height:1; margin-bottom:.4rem; text-shadow:0 4px 20px rgba(0,0,0,.3); }
+.reveal-sub { font-size:1rem; opacity:.9; margin-bottom:1.8rem; line-height:1.6; }
+
+/* ── BUTTONS ── */
+.btn {
+  font-size:1.1rem; font-weight:900; padding:1rem 2.2rem;
+  border-radius:100px; border:none; cursor:pointer;
+  transition:all .2s; touch-action:manipulation;
+  display:inline-flex; align-items:center; gap:.5rem;
+}
+.btn:active { transform:scale(.96); }
+.btn-primary { background:var(--primary); color:white; box-shadow:0 4px 18px rgba(125,28,74,.35); }
+.btn-white   { background:white; color:var(--primary); box-shadow:0 4px 14px rgba(0,0,0,.1); }
+.btn-block   { width:100%; justify-content:center; }
+.validate-area { margin-top:1.1rem; display:flex; flex-direction:column; gap:.65rem; }
+.reset-blank-btn {
+  font-size:.9rem; font-weight:700; color:var(--muted);
+  background:none; border:1.5px solid var(--border);
+  border-radius:100px; padding:.35rem 1rem; cursor:pointer; align-self:flex-start;
+}
+
+/* ── END SCREEN ── */
+#screen-end { align-items:center; justify-content:center; padding:2rem; text-align:center; }
+.end-emoji-big { font-size:5rem; animation:bounce 2s ease-in-out infinite; margin-bottom:.8rem; }
+.end-title { font-size:2.2rem; font-weight:900; color:var(--primary); margin-bottom:.5rem; }
+.end-sub   { font-size:1.05rem; color:var(--muted); font-weight:700; margin-bottom:1.5rem; line-height:1.5; }
+.end-affirmation {
+  background:linear-gradient(135deg,var(--primary),var(--primary-mid));
+  border-radius:var(--radius); padding:1.5rem 2rem;
+  color:white; margin-bottom:2rem; max-width:400px;
+}
+.ea-emoji  { font-size:2rem; margin-bottom:.4rem; }
+.ea-label  { font-size:.7rem; font-weight:900; letter-spacing:.2em; text-transform:uppercase; opacity:.75; margin-bottom:.4rem; }
+.ea-phrase { font-size:1.45rem; font-weight:900; line-height:1.3; }
+.balises-summary { display:flex; justify-content:center; gap:.8rem; flex-wrap:wrap; margin-bottom:2rem; }
+.sum-chip {
+  background:var(--primary); color:white; font-size:1.4rem; font-weight:900;
+  width:58px; height:58px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 12px rgba(125,28,74,.32);
+  animation:popIn .5s cubic-bezier(.175,.885,.32,1.275) both;
+}
+
+/* ── RESET MODAL ── */
+.reset-modal-overlay {
+  display:none; position:fixed; inset:0; z-index:9000;
+  background:rgba(0,0,0,.45); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center; padding:2rem;
+}
+.reset-modal-overlay.open { display:flex; animation:fadeModal .2s ease; }
+@keyframes fadeModal { from{opacity:0} to{opacity:1} }
+.reset-modal {
+  background:var(--white); border-radius:24px;
+  padding:2rem 2rem 1.6rem; max-width:340px; width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  animation:slideModal .25s cubic-bezier(.175,.885,.32,1.275);
+  text-align:center;
+}
+@keyframes slideModal { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+.reset-modal-icon  { font-size:3rem; margin-bottom:.6rem; }
+.reset-modal-title { font-size:1.4rem; font-weight:900; color:var(--text); margin-bottom:.5rem; }
+.reset-modal-sub   { font-size:1rem; color:var(--muted); font-weight:700; line-height:1.5; margin-bottom:1.4rem; }
+.reset-modal-actions { display:flex; gap:.7rem; }
+.reset-modal-cancel {
+  flex:1; font-size:1rem; font-weight:800;
+  padding:.9rem; border-radius:100px;
+  border:2px solid var(--border); background:var(--white);
+  color:var(--muted); cursor:pointer; transition:all .2s;
+}
+.reset-modal-confirm {
+  flex:1; font-size:1rem; font-weight:800;
+  padding:.9rem; border-radius:100px; border:none;
+  background:var(--primary); color:white; cursor:pointer;
+  box-shadow:0 4px 14px rgba(125,28,74,.32); transition:all .2s;
+}
+
+/* Badge offline */
+.offline-badge {
+  position:fixed; bottom:1rem; right:1rem;
+  font-size:.65rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  padding:.3rem .7rem; background:rgba(0,0,0,.07); color:var(--muted);
+  border-radius:100px; pointer-events:none; z-index:999;
+}
+
+::-webkit-scrollbar { display:none; }
+
+</style>
+</head>
+<body>
+<div class="offline-badge">📴 Hors ligne</div>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="badge-sa">♿ Sport Adapté</div>
+  <div class="intro-emoji">🧠</div>
+  <div class="intro-title">Santé Mentale</div>
+  <div class="intro-sub">Se sentir bien · Parcours</div>
+  <div class="intro-card">
+    <h3>📋 Comment jouer ?</h3>
+    <ul class="intro-steps">
+      <li><div class="step-num">1</div><span>Lis la question.</span></li>
+      <li><div class="step-num">2</div><span>Choisis ou déplace ta réponse.</span></li>
+      <li><div class="step-num">3</div><span>Si tu as bon → la balise se révèle ! 🎯</span></li>
+      <li><div class="step-num">4</div><span>Tu peux toujours recommencer. 🔄</span></li>
+    </ul>
+  </div>
+  <button class="btn btn-primary" onclick="startGame()">Je commence ! 🧠</button>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="header-inner">
+      <div class="header-logo-wrap">
+        <span class="header-topic-badge">🧠 Santé Mentale</span>
+      </div>
+      <div class="header-right">
+        <span class="header-count" id="header-count">Étape 1 / 5</span>
+        <button class="header-reset-btn" onclick="openResetModal()">↺ Recommencer</button>
+      </div>
+    </div>
+    <div class="progress-bar-strip">
+      <div class="progress-bar-fill-hs" id="hs-progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-dots" id="progress-dots"></div>
+  </div>
+  <div class="game-body" id="game-body"></div>
+</div>
+
+<!-- END -->
+<div id="screen-end" class="screen">
+  <div class="end-emoji-big">🏆</div>
+  <div class="end-title">Bravo !</div>
+  <div class="end-sub">Tu as fini le parcours !<br>Tu as pointé toutes les balises.</div>
+  <div class="end-affirmation">
+    <div class="ea-emoji">💬</div>
+    <div class="ea-label">✨ À retenir</div>
+    <div class="ea-phrase">"Parler aide à se sentir mieux"</div>
+  </div>
+  <div class="balises-summary" id="balises-summary"></div>
+  <button class="btn btn-primary" onclick="restartGame()">Recommencer 🔄</button>
+</div>
+
+<!-- RESET MODAL -->
+<div class="reset-modal-overlay" id="reset-modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="reset-modal">
+    <div class="reset-modal-icon">🔄</div>
+    <div class="reset-modal-title">Recommencer ?</div>
+    <div class="reset-modal-sub">Tu repars du début.<br>Tu peux le faire !</div>
+    <div class="reset-modal-actions">
+      <button class="reset-modal-cancel" onclick="closeResetModal()">Non</button>
+      <button class="reset-modal-confirm" onclick="confirmReset()">Oui !</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const steps = [
+  {
+    balise: 29,
+    theme: "Les émotions", emoji: "😊",
+    question: "Quelle image montre quelqu'un qui se sent bien ?",
+    type: "mcq",
+    options: [
+      { emoji:"😄", text:"Je souris, je joue avec mes amis" },
+      { emoji:"😢", text:"Je pleure tout seul dans mon coin" },
+      { emoji:"😠", text:"Je crie et je me fâche souvent" }
+    ],
+    correct: 0,
+    hints: [
+      "💡 Se sentir bien c'est être content et entouré.",
+      "💡 Sourire et jouer = signes que ça va !",
+      "💡 Jouer avec ses amis, souri_______, être content = bonne santé mentale."
+    ]
+  },
+  {
+    balise: 43,
+    theme: "Parler", emoji: "💬",
+    question: "Que faire quand on est triste ou inquiet ?",
+    type: "mcq",
+    options: [
+      { emoji:"🤐", text:"Garder ça pour moi tout seul" },
+      { emoji:"💬", text:"En parler à quelqu'un de confiance" },
+      { emoji:"📱", text:"Regarder mon téléphone pour oublier" }
+    ],
+    correct: 1,
+    hints: [
+      "💡 Rester seul avec ses problèmes, c'est dur.",
+      "💡 Un ami, un parent, un éducateur peuvent aider.",
+      "💡 En p_______ à quelqu'un, on se sent moins seul."
+    ]
+  },
+  {
+    balise: 57,
+    theme: "Les émotions", emoji: "🌈",
+    question: "Relie chaque émotion à ce qu'on peut faire.",
+    type: "dnd",
+    dndInstruction: "Appuie sur une action, puis sur la bonne émotion.",
+    pairs: [
+      { id:"a", situation:"😢 Je suis triste",    action:"En parler",     actionEmoji:"💬" },
+      { id:"b", situation:"😰 Je suis stressé(e)",action:"Respirer lentement", actionEmoji:"🌬️" },
+      { id:"c", situation:"😠 Je suis en colère", action:"Me calmer",     actionEmoji:"🧘" }
+    ],
+    hints: [
+      "💡 Quand on est triste, en p_______ aide.",
+      "💡 Pour le stress : respir_______ lentement calme.",
+      "💡 En colère : se calm_______ avant d'agir."
+    ]
+  },
+  {
+    balise: 36,
+    theme: "Se sentir bien", emoji: "😌",
+    question: "Coche ce qui aide à se sentir bien.",
+    type: "multi",
+    multiInstruction: "Plusieurs bonnes réponses !",
+    options: [
+      { emoji:"💬", text:"Parler à quelqu'un que j'aime" },
+      { emoji:"🏃", text:"Faire du sport" },
+      { emoji:"😴", text:"Bien dormir la nuit" },
+      { emoji:"📱", text:"Regarder mon téléphone toute la nuit" },
+      { emoji:"🌿", text:"Sortir me promener dehors" }
+    ],
+    correct: [0, 1, 2, 4],
+    hints: [
+      "💡 Il y a 4 bonnes réponses. Téléphone la nuit = mauvais pour le sommeil !",
+      "💡 Parler, bouger, dormir, sortir = aident à aller bien.",
+      "💡 Tout sauf le téléphone la nuit !"
+    ]
+  },
+  {
+    balise: null,
+    theme: "À retenir", emoji: "⭐",
+    question: "Remets les mots dans le bon ordre !",
+    type: "reorder",
+    affirmation: "Parler aide à se sentir mieux",
+    affirmationEmoji: "💬",
+    sentence: ["Parler","aide","à","se","sentir","mieux"],
+    hints: [
+      "💡 La phrase commence par : P_______ aide à…",
+      "💡 Parler aide à se s_______ mieux.",
+      "💡 Parler aide à se sentir m_______."
+    ]
+  },
+  {
+    balise: 48,
+    theme: "À retenir", emoji: "💬",
+    question: "Complète la phrase.",
+    type: "gap",
+    template: "Parler {1} à se sentir mieux. Quand je suis {2}, je peux en parler à un {3}.",
+    blanks: { "1":"aide","2":"triste","3":"ami" },
+    wordPool: ["aide","nuit","triste","content","ami","inconnu"],
+    hints: [
+      "💡 Parler a_______ à se sentir mieux = l'affirmation !",
+      "💡 Quand je suis tr_______, je me sens pas bien.",
+      "💡 Je peux en parler à un am_______ de confiance."
+    ]
+  }
+];
+
+let currentStep=0,attempts=0,hintsShown=0,stepDone=false;
+let gapAnswers={},dndAnswers={},dndDragId=null,dndSelected=null;
+let placedWords=[],dragChipId=null,multiSelected=new Set();
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+function startGame(){currentStep=0;showScreen('game');renderStep();}
+function restartGame(){showScreen('intro');}
+
+function renderDots(){
+  const c=document.getElementById('progress-dots');c.innerHTML='';
+  steps.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i<currentStep?' done':i===currentStep?' active':'');c.appendChild(d);});
+  document.getElementById('header-count').textContent=`Étape ${currentStep+1} / ${steps.length}`;
+  const hb=document.getElementById('hs-progress-bar');if(hb)hb.style.width=(currentStep/steps.length*100)+'%';
+}
+
+function renderStep(){
+  attempts=0;hintsShown=0;stepDone=false;
+  gapAnswers={};dndAnswers={};dndDragId=null;dndSelected=null;
+  placedWords=[];dragChipId=null;multiSelected=new Set();
+  renderDots();
+  const step=steps[currentStep];
+  const body=document.getElementById('game-body');body.scrollTop=0;
+  let html=`<div class="step-card">
+    <div class="step-tag">${step.theme}</div>
+    <span class="step-emoji">${step.emoji}</span>
+    <div class="step-question">${step.question}</div>`;
+  if(step.type==='mcq')       html+=buildMCQ(step);
+  else if(step.type==='multi') html+=buildMulti(step);
+  else if(step.type==='dnd')   html+=buildDND(step);
+  else if(step.type==='gap')   html+=buildGap(step);
+  else if(step.type==='reorder') html+=buildReorder(step);
+  html+=`<div class="attempts-badge" id="attempts-badge">🎯 Essai 1</div>
+         <div class="hint-chain" id="hint-chain"></div>
+         <div class="feedback" id="feedback"></div>`;
+  if(['gap','dnd','reorder'].includes(step.type)){
+    html+=`<div class="validate-area">
+      <button class="btn btn-primary btn-block" id="validate-btn" onclick="validate${step.type.charAt(0).toUpperCase()+step.type.slice(1)}()">✔ Valider</button>
+      <button class="reset-blank-btn" onclick="resetInput()">↺ Tout remettre</button>
+    </div>`;
+  }
+  if(step.type==='multi'){
+    html+=`<div class="validate-area"><button class="btn btn-primary btn-block" id="validate-btn" onclick="validateMulti()">✔ Valider ma réponse</button></div>`;
+  }
+  html+=`</div>`;
+  const isLast=currentStep===steps.length-1;
+  const revLabel=step.balise?'Cours pointer la balise !':'✨ Phrase retenue !';
+  const revNum=step.balise?`<div class="reveal-num">${step.balise}</div>`:'';
+  const revSub=step.balise?`C'est ta prochaine balise !<br>Reviens ensuite 👇`
+    :`<span style="font-size:1.3rem;font-weight:900">"${step.affirmation}"</span><br><br>Tu t'en souviens ! 💪`;
+  const revBtn=isLast?`<button class="btn btn-white" onclick="showEnd()">Voir mon score 🏆</button>`
+                     :`<button class="btn btn-white" onclick="nextStep()">Étape suivante →</button>`;
+  html+=`<div class="balise-reveal" id="balise-reveal">
+    <div class="confetti-row">🎉 ⭐ 🎉</div>
+    <div class="reveal-label">${revLabel}</div>${revNum}
+    <div class="reveal-sub">${revSub}</div>${revBtn}
+  </div>`;
+  body.innerHTML=html;
+}
+
+// MCQ
+function buildMCQ(step){
+  return`<div class="mcq-options">${step.options.map((o,i)=>
+    `<button class="mcq-btn" id="mcq-${i}" onclick="selectMCQ(${i})">
+      <div class="mcq-emoji">${o.emoji}</div>
+      <span>${o.text}</span></button>`).join('')}</div>`;}
+function selectMCQ(chosen){
+  if(stepDone)return;
+  document.querySelectorAll('.mcq-btn').forEach(b=>b.classList.add('disabled'));
+  if(chosen===steps[currentStep].correct){
+    document.getElementById('mcq-'+chosen).classList.add('correct');
+    document.getElementById('mcq-'+chosen).classList.remove('disabled');
+    onSuccess();
+  }else{
+    document.getElementById('mcq-'+chosen).classList.add('wrong');onWrong();
+    setTimeout(()=>{document.getElementById('mcq-'+chosen).classList.remove('wrong','disabled');
+      document.querySelectorAll('.mcq-btn').forEach(b=>b.classList.remove('disabled'));},1000);
+  }
+}
+
+// MULTI-SELECT
+function buildMulti(step){
+  return`<div class="multi-instruction">☑️ ${step.multiInstruction}</div>
+  <div class="multi-options">${step.options.map((o,i)=>
+    `<button class="multi-btn" id="mbtn-${i}" onclick="toggleMulti(${i})">
+      <span class="multi-emoji">${o.emoji}</span>
+      <span>${o.text}</span>
+      <div class="multi-check" id="mcheck-${i}">✓</div>
+    </button>`).join('')}</div>`;}
+function toggleMulti(idx){
+  if(stepDone)return;
+  const btn=document.getElementById('mbtn-'+idx);
+  if(multiSelected.has(idx)){multiSelected.delete(idx);btn.classList.remove('selected');}
+  else{multiSelected.add(idx);btn.classList.add('selected');}
+}
+function validateMulti(){
+  if(stepDone)return;
+  const step=steps[currentStep];
+  if(multiSelected.size===0){showFeedback('error','⚠️ Choisis au moins une réponse !');return;}
+  const correctSet=new Set(step.correct);let ok=true;
+  multiSelected.forEach(i=>{const b=document.getElementById('mbtn-'+i);
+    if(correctSet.has(i))b.classList.replace('selected','correct-sel');
+    else{b.classList.replace('selected','wrong-sel');ok=false;}});
+  correctSet.forEach(i=>{if(!multiSelected.has(i)){document.getElementById('mbtn-'+i).classList.add('missed');ok=false;}});
+  document.querySelectorAll('.multi-btn').forEach(b=>{b.onclick=null;b.style.cursor='default';});
+  if(ok)onSuccess();
+  else{onWrong();setTimeout(()=>{
+    multiSelected.forEach(i=>{const b=document.getElementById('mbtn-'+i);
+      if(b.classList.contains('wrong-sel')){b.classList.remove('wrong-sel','selected');
+        b.onclick=()=>toggleMulti(i);b.style.cursor='pointer';multiSelected.delete(i);}});
+    document.querySelectorAll('.multi-btn.missed').forEach(b=>{b.classList.remove('missed');
+      const i=parseInt(b.id.replace('mbtn-',''));b.onclick=()=>toggleMulti(i);b.style.cursor='pointer';});
+  },1200);}
+}
+
+// GAP FILL
+function buildGap(step){
+  let text=step.template.replace(/\{(\d+)\}/g,(_,id)=>
+    `<span class="gap-blank" id="blank-${id}" data-id="${id}"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="dropOnBlank(event,'${id}')"
+      onclick="clearBlank('${id}')">&nbsp;&nbsp;&nbsp;&nbsp;</span>`);
+  let html=`<div class="gap-text">${text}</div><div class="word-pool" id="word-pool">`;
+  step.wordPool.forEach((w,i)=>{html+=`<div class="word-chip" id="chip-${i}" data-word="${w}"
+    draggable="true" ondragstart="gapDragStart(event,'chip-${i}')" ondragend="gapDragEnd('chip-${i}')"
+    onclick="gapTap('${w}','chip-${i}')">${w}</div>`;});
+  return html+`</div>`;}
+function gapDragStart(e,id){dragChipId=id;e.dataTransfer.setData('text/plain',id);setTimeout(()=>{const c=document.getElementById(id);if(c)c.classList.add('dragging');},0);}
+function gapDragEnd(id){const c=document.getElementById(id);if(c)c.classList.remove('dragging');}
+function dropOnBlank(e,bId){e.preventDefault();const blank=document.getElementById('blank-'+bId);blank.classList.remove('drag-over');
+  if(!dragChipId)return;const chip=document.getElementById(dragChipId);if(!chip||chip.classList.contains('used'))return;
+  if(blank.dataset.filled)clearBlank(bId);
+  blank.textContent=chip.dataset.word;blank.dataset.filled='true';blank.classList.add('filled');
+  gapAnswers[bId]=chip.dataset.word;chip.classList.add('used');dragChipId=null;}
+function gapTap(word,cId){if(stepDone)return;const chip=document.getElementById(cId);if(!chip||chip.classList.contains('used'))return;
+  const ids=Object.keys(steps[currentStep].blanks);
+  for(let id of ids){const blank=document.getElementById('blank-'+id);
+    if(blank&&!blank.dataset.filled){blank.textContent=word;blank.dataset.filled='true';blank.classList.add('filled');
+      gapAnswers[id]=word;chip.classList.add('used');return;}}}
+function clearBlank(id){if(stepDone)return;const blank=document.getElementById('blank-'+id);
+  if(!blank||!blank.dataset.filled)return;const word=gapAnswers[id];
+  document.querySelectorAll('.word-chip').forEach(c=>{if(c.dataset.word===word&&c.classList.contains('used'))c.classList.remove('used');});
+  blank.innerHTML='&nbsp;&nbsp;&nbsp;&nbsp;';delete blank.dataset.filled;blank.classList.remove('filled','correct','wrong');delete gapAnswers[id];}
+function validateGap(){if(stepDone)return;const step=steps[currentStep];const ids=Object.keys(step.blanks);
+  for(let id of ids){if(!gapAnswers[id]){showFeedback('error','⚠️ Remplis tous les trous !');return;}}
+  let ok=true;ids.forEach(id=>{const blank=document.getElementById('blank-'+id);
+    if(gapAnswers[id]===step.blanks[id])blank.classList.add('correct');
+    else{blank.classList.add('wrong');ok=false;}});
+  if(ok)onSuccess();else{onWrong();setTimeout(()=>{ids.forEach(id=>{const b=document.getElementById('blank-'+id);
+    if(b.classList.contains('wrong')){clearBlank(id);b.classList.remove('wrong');}});},900);}}
+
+// DRAG & DROP
+function buildDND(step){
+  const shuffled=[...step.pairs].sort(()=>Math.random()-.5);
+  let html=`<div class="dnd-instruction">👆 ${step.dndInstruction}</div><table class="dnd-table">`;
+  step.pairs.forEach(p=>{html+=`<tr>
+    <td class="dnd-sit-cell">${p.situation}</td>
+    <td class="dnd-drop-cell"><div class="drop-zone" id="zone-${p.id}"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="dndDrop(event,'${p.id}')" onclick="dndTapZone('${p.id}')">
+      <span style="font-size:.9rem;color:var(--muted)">Dépose ici…</span></div></td></tr>`;});
+  html+=`</table><div class="dnd-chips">`;
+  shuffled.forEach(p=>{html+=`<div class="dnd-chip" id="dchip-${p.id}" data-pair="${p.id}" data-action="${p.action}"
+    draggable="true" ondragstart="dndDragStart(event,'${p.id}')" ondragend="dndDragEnd('${p.id}')"
+    onclick="dndTapChip('${p.id}')">${p.actionEmoji} ${p.action}</div>`;});
+  return html+`</div>`;}
+function dndDragStart(e,pId){dndDragId=pId;e.dataTransfer.setData('text/plain',pId);setTimeout(()=>{const c=document.getElementById('dchip-'+pId);if(c)c.classList.add('dragging');},0);}
+function dndDragEnd(pId){const c=document.getElementById('dchip-'+pId);if(c)c.classList.remove('dragging');}
+function dndDrop(e,zId){e.preventDefault();document.getElementById('zone-'+zId).classList.remove('drag-over');if(!dndDragId)return;dndPlace(dndDragId,zId);dndDragId=null;}
+function dndTapChip(pId){if(stepDone)return;const chip=document.getElementById('dchip-'+pId);
+  if(!chip||chip.classList.contains('used'))return;
+  if(dndSelected===pId){chip.classList.remove('selected');dndSelected=null;return;}
+  if(dndSelected){const prev=document.getElementById('dchip-'+dndSelected);if(prev)prev.classList.remove('selected');}
+  dndSelected=pId;chip.classList.add('selected');}
+function dndTapZone(zId){if(stepDone)return;if(!dndSelected)return;
+  dndPlace(dndSelected,zId);const chip=document.getElementById('dchip-'+dndSelected);if(chip)chip.classList.remove('selected');dndSelected=null;}
+function dndPlace(pId,zId){const chip=document.getElementById('dchip-'+pId);if(!chip||chip.classList.contains('used'))return;
+  if(dndAnswers[zId]){const old=document.getElementById('dchip-'+dndAnswers[zId]);if(old)old.classList.remove('used','selected');delete dndAnswers[zId];}
+  dndAnswers[zId]=pId;chip.classList.add('used');chip.classList.remove('selected');
+  const zone=document.getElementById('zone-'+zId);zone.classList.add('filled');
+  zone.innerHTML=`<span style="font-weight:800;font-size:.9rem">${chip.dataset.action}</span><button class="drop-clear" onclick="dndClear('${zId}')">✕</button>`;}
+function dndClear(zId){if(stepDone)return;const pId=dndAnswers[zId];if(!pId)return;
+  const chip=document.getElementById('dchip-'+pId);if(chip)chip.classList.remove('used');
+  delete dndAnswers[zId];const zone=document.getElementById('zone-'+zId);
+  zone.classList.remove('filled','correct','wrong');
+  zone.innerHTML=`<span style="font-size:.9rem;color:var(--muted)">Dépose ici…</span>`;}
+function validateDnd(){if(stepDone)return;const pairs=steps[currentStep].pairs;
+  for(let p of pairs){if(!dndAnswers[p.id]){showFeedback('error','⚠️ Place quelque chose dans chaque case !');return;}}
+  let ok=true;pairs.forEach(p=>{const zone=document.getElementById('zone-'+p.id);
+    const placed=document.getElementById('dchip-'+dndAnswers[p.id]);
+    if(placed&&placed.dataset.action===p.action)zone.classList.add('correct');
+    else{zone.classList.add('wrong');ok=false;}});
+  if(ok)onSuccess();else{onWrong();setTimeout(()=>{pairs.forEach(p=>{const z=document.getElementById('zone-'+p.id);
+    if(z.classList.contains('wrong')){dndClear(p.id);z.classList.remove('wrong');}});},900);}}
+
+// SENTENCE REORDER
+function buildReorder(step){
+  const shuffled=[...step.sentence].sort(()=>Math.random()-.5);
+  let html=`<div class="affirmation-banner">
+    <span class="aff-emoji">${step.affirmationEmoji}</span>
+    <div class="aff-phrase">"${step.affirmation}"</div>
+    <div class="aff-sub">Remets les mots dans l'ordre</div>
+  </div>
+  <div class="reorder-instruction">🔀 Appuie sur les mots pour les mettre en ordre</div>
+  <div class="sentence-slots" id="sentence-slots">
+    <span class="sentence-slots-placeholder">Les mots apparaîtront ici…</span>
+  </div><div class="word-bank" id="word-bank">`;
+  shuffled.forEach((w,i)=>{html+=`<div class="bank-word" id="bw-${i}" data-word="${w}" data-idx="${i}" onclick="tapBank(${i})">${w}</div>`;});
+  return html+`</div>`;}
+function tapBank(idx){if(stepDone)return;const bw=document.getElementById('bw-'+idx);
+  if(!bw||bw.classList.contains('used'))return;
+  bw.classList.add('used');placedWords.push({word:bw.dataset.word,bankIdx:idx});renderPlaced();}
+function renderPlaced(){const slots=document.getElementById('sentence-slots');if(!slots)return;
+  if(placedWords.length===0){slots.innerHTML='<span class="sentence-slots-placeholder">Les mots apparaîtront ici…</span>';return;}
+  slots.innerHTML=placedWords.map((pw,i)=>`<div class="placed-word" onclick="removePlaced(${i})">${pw.word}</div>`).join('');}
+function removePlaced(i){if(stepDone)return;const rem=placedWords.splice(i,1)[0];
+  const bw=document.getElementById('bw-'+rem.bankIdx);if(bw)bw.classList.remove('used');renderPlaced();}
+function validateReorder(){if(stepDone)return;const step=steps[currentStep];
+  if(placedWords.length!==step.sentence.length){showFeedback('error',`⚠️ Place les ${step.sentence.length} mots !`);return;}
+  const slots=document.getElementById('sentence-slots');
+  const ok=JSON.stringify(placedWords.map(pw=>pw.word))===JSON.stringify(step.sentence);
+  if(ok){slots.classList.add('correct-all');onSuccess();}
+  else{slots.classList.add('wrong-all');onWrong();setTimeout(()=>{slots.classList.remove('wrong-all');resetInput();},900);}}
+
+// RESET input selon type
+function resetInput(){if(stepDone)return;const step=steps[currentStep];
+  if(step.type==='gap')Object.keys(step.blanks).forEach(id=>clearBlank(id));
+  else if(step.type==='dnd')step.pairs.forEach(p=>{if(dndAnswers[p.id])dndClear(p.id);});
+  else if(step.type==='reorder'){placedWords=[];document.querySelectorAll('.bank-word').forEach(bw=>bw.classList.remove('used'));renderPlaced();}}
+
+// SUCCESS / WRONG
+function onSuccess(){
+  stepDone=true;const vBtn=document.getElementById('validate-btn');if(vBtn)vBtn.disabled=true;
+  showFeedback('success','🌟 Super ! Bonne réponse ! Tu es fort(e) !');
+  setTimeout(()=>{const rev=document.getElementById('balise-reveal');rev.classList.add('visible');rev.scrollIntoView({behavior:'smooth',block:'center'});},700);}
+function onWrong(){
+  attempts++;const badge=document.getElementById('attempts-badge');if(badge)badge.textContent=`🎯 Essai ${attempts+1}`;
+  const hc=document.getElementById('hint-chain');
+  if(hintsShown<steps[currentStep].hints.length){
+    const d=document.createElement('div');d.className='feedback hint';d.style.marginTop='.5rem';
+    d.innerHTML=steps[currentStep].hints[hintsShown];hc.appendChild(d);hintsShown++;}
+  const msgs=["❌ Pas tout à fait… Regarde l'indice !","❌ Réessaie ! Un nouvel indice est là 👆",`❌ Courage ! Essai ${attempts+1} !`];
+  showFeedback('error',msgs[Math.min(attempts-1,2)]);}
+function showFeedback(type,msg){const fb=document.getElementById('feedback');if(!fb)return;
+  fb.className='feedback '+type;fb.innerHTML=msg;
+  setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),100);}
+
+// NAVIGATION
+function nextStep(){currentStep++;if(currentStep>=steps.length){showEnd();return;}
+  renderStep();document.getElementById('game-body').scrollTop=0;}
+function showEnd(){
+  const hb=document.getElementById('hs-progress-bar');if(hb)hb.style.width='100%';
+  showScreen('end');
+  document.getElementById('balises-summary').innerHTML=
+    steps.filter(s=>s.balise).map((s,i)=>`<div class="sum-chip" style="animation-delay:${i*.1}s">${s.balise}</div>`).join('');}
+
+// RESET MODAL
+function openResetModal(){document.getElementById('reset-modal-overlay').classList.add('open');}
+function closeResetModal(){document.getElementById('reset-modal-overlay').classList.remove('open');}
+function handleOverlayClick(e){if(e.target===document.getElementById('reset-modal-overlay'))closeResetModal();}
+function confirmReset(){closeResetModal();currentStep=0;showScreen('game');renderStep();document.getElementById('game-body').scrollTop=0;}
+
+</script>
+</body>
+</html>
